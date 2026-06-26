@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FEE500" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="이모찾기" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>이모찾기 - 감정 카테고리 이모티콘 저장</title>
+  <style>
+    :root {
+      --kakao: #FEE500;
+      --ink: #171717;
+      --sub: #737373;
+      --bg: #F7F7FA;
+      --card: #FFFFFF;
+      --line: #E8E8EE;
+      --yellow-soft: #FFF4B5;
+      --shadow: 0 26px 90px rgba(32, 34, 54, .13);
+      --danger: #ff4d4f;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, #FFF18A 0, rgba(255,241,138,.38) 260px, transparent 520px),
+        linear-gradient(180deg, #FBFBFD 0%, #F4F4F8 100%);
+      color: var(--ink);
+    }
+    .app { width: min(860px, 100%); margin: 0 auto; padding: 42px 20px 90px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 34px; }
+    .logo { display: inline-flex; align-items: center; gap: 9px; font-weight: 900; letter-spacing: -0.04em; }
+    .logo-mark { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: var(--kakao); box-shadow: 0 10px 24px rgba(219, 184, 0, .28); }
+    .safe { font-size: 12px; color: #6f6400; background: #fff8c9; border: 1px solid #f4df58; border-radius: 999px; padding: 7px 10px; font-weight: 800; }
+    .hero { margin-bottom: 22px; }
+    h1 { margin: 0; font-size: clamp(36px, 9vw, 68px); line-height: .98; letter-spacing: -0.075em; }
+    .desc { margin: 16px 0 0; max-width: 640px; color: var(--sub); line-height: 1.62; font-size: 16px; letter-spacing: -0.02em; }
+    .panel { background: rgba(255,255,255,.82); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.92); border-radius: 30px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .search-box { display: grid; grid-template-columns: 1fr auto; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 10px; }
+    input, select, textarea { width: 100%; border: 1px solid var(--line); outline: 0; background: #fff; border-radius: 15px; padding: 12px 13px; font-size: 15px; letter-spacing: -0.035em; color: var(--ink); font-family: inherit; }
+    .search-box input { border: 0; background: transparent; padding: 13px 12px; font-size: 18px; }
+    textarea { min-height: 78px; resize: vertical; }
+    button { border: 0; border-radius: 16px; background: var(--ink); color: #fff; padding: 0 20px; font-weight: 900; cursor: pointer; font-size: 15px; min-height: 44px; }
+    .ghost { background: #f4f4f7; color: #222; border: 1px solid var(--line); }
+    .danger { background: #fff0f0; color: #cf2929; border: 1px solid #ffd0d0; }
+    label { display: block; margin: 12px 0 6px; color: #555; font-size: 12px; font-weight: 900; }
+    .examples, .chips, .emotion-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 4px 2px; }
+    .example, .emotion-tab { border: 1px solid var(--line); border-radius: 999px; background: #fff; color: #4c4c4c; padding: 9px 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .emotion-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .count { background: rgba(0,0,0,.08); border-radius: 999px; padding: 2px 7px; font-size: 11px; margin-left: 3px; }
+    .emotion-tab.active .count { background: rgba(255,255,255,.2); }
+    .block { margin-top: 22px; padding-top: 21px; border-top: 1px solid var(--line); }
+    .block-head { display: flex; justify-content: space-between; align-items: end; gap: 14px; margin-bottom: 14px; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -0.055em; }
+    .hint { color: var(--sub); font-size: 12px; font-weight: 700; text-align: right; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 45px; text-decoration: none; color: #1d1d1d; background: var(--yellow-soft); border: 1px solid rgba(226, 189, 0, .48); border-radius: 999px; padding: 11px 15px; font-size: 15px; font-weight: 900; letter-spacing: -0.03em; transition: transform .14s ease, box-shadow .14s ease, background .14s ease; }
+    .chip:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.08); }
+    .chip small { color: #806a00; background: rgba(255,255,255,.48); border-radius: 999px; padding: 3px 7px; font-size: 11px; }
+    .empty { width: 100%; padding: 18px; border: 1px dashed var(--line); border-radius: 18px; background: #fff; color: var(--sub); line-height: 1.55; font-size: 14px; }
+    .notice { margin-top: 18px; padding: 15px 16px; border-radius: 20px; background: #fff; border: 1px solid var(--line); color: var(--sub); font-size: 13px; line-height: 1.55; }
+    .notice b { color: var(--ink); }
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
+    .box { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 15px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .preview { margin-top: 10px; min-height: 92px; border: 1px dashed var(--line); border-radius: 16px; display: grid; place-items: center; color: #aaa; overflow: hidden; background: #fafafa; }
+    .preview img { width: 100%; max-height: 180px; object-fit: contain; display: block; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+    .thumb { aspect-ratio: 1/1; background: #f4f4f6; display: grid; place-items: center; color: #aaa; font-size: 13px; overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-body { padding: 13px; }
+    .title { font-weight: 950; letter-spacing: -0.04em; margin-bottom: 5px; word-break: break-word; }
+    .memo { font-size: 13px; line-height: 1.45; color: var(--sub); min-height: 18px; word-break: break-word; }
+    .tagline { font-size: 12px; color: #806a00; background: #fff8ca; display: inline-flex; border-radius: 999px; padding: 4px 8px; margin-bottom: 8px; font-weight: 800; }
+    .card-actions { display: flex; gap: 6px; margin-top: 12px; }
+    .card-actions a, .card-actions button { flex: 1; text-align: center; text-decoration: none; border-radius: 12px; padding: 9px; font-size: 12px; font-weight: 950; min-height: auto; }
+    .card-actions a { background: var(--kakao); color: #171717; }
+    .card-actions button { background: #f4f4f6; color: #333; }
+    @media (max-width: 720px) {
+      .app { padding-top: 28px; }
+      .top { margin-bottom: 26px; }
+      .search-box, .grid { grid-template-columns: 1fr; }
+      button { height: 50px; }
+      .block-head { align-items: start; flex-direction: column; }
+      .hint { text-align: left; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) { .cards { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div class="logo"><span class="logo-mark">💬</span> 이모찾기</div>
+      <div class="safe">No crawling</div>
+    </header>
+
+    <section class="hero">
+      <h1>상황을 쓰고<br/>감정별로 모아요.</h1>
+      <p class="desc">
+        카카오 이모티콘 데이터를 수집하지 않고, 상황 문장을 검색 키워드로 바꿉니다.
+        마음에 드는 이모티콘 후보는 감정 카테고리 안에 직접 저장할 수 있어요.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="search-box">
+        <input id="queryInput" placeholder="예: 상사가 또 수정 달래서 멘탈 나감" autocomplete="off" />
+        <button id="analyzeBtn">키워드 추출</button>
+      </div>
+
+      <div class="examples">
+        <span class="example">상사가 또 수정 달래</span>
+        <span class="example">월요일 출근하기 싫어</span>
+        <span class="example">친구한테 미안하다고 보내고 싶어</span>
+        <span class="example">너무 바빠서 정신없어</span>
+        <span class="example">월급날이라 신남</span>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <h2>추천 검색 키워드</h2>
+          <div class="hint">키워드 클릭 → 카카오 이모티콘샵 검색</div>
+        </div>
+        <div id="chips" class="chips">
+          <div class="empty">상황을 입력하면 근접 의미 키워드가 여기에 나와요.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="block-head">
+        <h2>감정 카테고리</h2>
+        <div class="hint">카테고리 선택 후 이모티콘 후보 저장</div>
+      </div>
+      <div class="grid">
+        <div class="box">
+          <label>새 감정 카테고리</label>
+          <div class="row">
+            <input id="emotionName" placeholder="예: 억울함, 퇴근욕구, 미안함" />
+            <button id="addEmotionBtn">추가</button>
+          </div>
+          <div id="emotionTabs" class="emotion-tabs"></div>
+        </div>
+
+        <div class="box">
+          <label>저장할 감정 카테고리</label>
+          <select id="emotionSelect"></select>
+
+          <label>이모티콘 이름/별칭</label>
+          <input id="emoTitle" placeholder="예: 수정지옥 직장인" />
+
+          <label>카카오 이모티콘샵 링크</label>
+          <input id="emoUrl" placeholder="https://e.kakao.com/..." />
+
+          <label>메모</label>
+          <textarea id="emoMemo" placeholder="예: 수정 요청 받았을 때 보내기 좋음"></textarea>
+
+          <label>캡쳐 이미지 직접 업로드</label>
+          <input id="emoImage" type="file" accept="image/*" />
+          <div id="imagePreview" class="preview">이미지를 선택하면 미리보기</div>
+
+          <div class="row" style="margin-top:12px">
+            <button id="saveEmoBtn">저장</button>
+            <button id="clearFormBtn" class="ghost">초기화</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice">
+        <b>법적 안전장치:</b> 자동 캡쳐/크롤링 없이, 사용자가 직접 입력한 이름·링크·메모와 직접 업로드한 캡쳐 이미지만 이 브라우저에 저장합니다.
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="block-head">
+        <h2 id="currentEmotionTitle">저장된 이모티콘</h2>
+        <div class="hint">같은 휴대폰/브라우저에 저장돼요</div>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <button id="deleteEmotionBtn" class="danger" style="flex:0 0 auto">현재 감정 삭제</button>
+      </div>
+      <div id="cards" class="cards"></div>
+    </section>
+  </main>
+
+  <script>
+    const input = document.getElementById("queryInput");
+    const chips = document.getElementById("chips");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const STORE_KEY = "emofind_emotion_collections_v1";
+
+    let selectedImageData = "";
+    let state = loadState();
+    let selectedEmotionId = state.emotions[0]?.id || null;
+
+    const rules = [
+      { triggers:["수정","컨펌","피드백","시안","디자인","상사","보고","회의","미팅"], keywords:["수정지옥","컨펌","피드백","회의","직장인","멘붕","넵","눈물","현타"] },
+      { triggers:["바빠","바쁘","바쁨","정신없","마감","업무폭탄","일폭탄","할일"], keywords:["바쁨","정신없음","일폭탄","마감","야근","직장인","멘붕","눈물"] },
+      { triggers:["출근","월요일","월요","회사 가기","출근길"], keywords:["월요병","출근","직장인","회사","피곤","현타","퇴근","눈물"] },
+      { triggers:["퇴근","집가","집 가","칼퇴","퇴사","회사 싫"], keywords:["퇴근","칼퇴","집가고싶다","퇴사","직장인","해방","신남"] },
+      { triggers:["멘탈","현타","빡","화나","짜증","열받","킹받","분노","어이"], keywords:["멘붕","현타","분노","화남","짜증","킹받네","어이없음","눈물"] },
+      { triggers:["미안","죄송","사과","잘못","늦어서","까먹"], keywords:["미안","죄송","사과","꾸벅","반성","눈물","용서"] },
+      { triggers:["고마","감사","땡큐","덕분"], keywords:["고마워","감사","땡큐","감동","하트","최고"] },
+      { triggers:["좋아","신나","기뻐","행복","월급","돈","보너스","합격"], keywords:["신남","행복","월급","돈","축하","최고","파티","하트"] },
+      { triggers:["슬퍼","우울","눈물","속상","힘들","서러","울고"], keywords:["눈물","슬픔","우울","힘듦","위로","토닥토닥","힝"] },
+      { triggers:["졸려","피곤","잠","기절","녹초","지침"], keywords:["졸림","피곤","잠","기절","녹초","카페인","직장인"] },
+      { triggers:["사랑","보고싶","좋아해","애정","하트","뽀뽀"], keywords:["사랑","보고싶다","하트","뽀뽀","애교","귀여움"] },
+      { triggers:["배고","밥","먹고","야식","간식","커피"], keywords:["배고픔","밥","먹방","야식","커피","간식","행복"] },
+      { triggers:["놀람","헐","대박","진짜","충격","뭐야"], keywords:["놀람","헐","대박","충격","당황","어이없음"] },
+      { triggers:["귀찮","하기 싫","싫어","무기력"], keywords:["귀찮음","하기싫다","무기력","누워있기","현타","피곤"] }
+    ];
+
+    const emoji = {
+      "수정지옥":"✏️","컨펌":"✅","피드백":"📝","회의":"🗣️","직장인":"💼","멘붕":"🫠","넵":"🙇","눈물":"😭","현타":"🫥",
+      "바쁨":"💦","정신없음":"😵‍💫","일폭탄":"💣","마감":"⏰","야근":"🌙","월요병":"🥲","출근":"🚇","회사":"🏢","피곤":"😪",
+      "퇴근":"🏃","칼퇴":"⚡","집가고싶다":"🏠","퇴사":"📦","해방":"🕊️","신남":"🎉","분노":"🔥","화남":"😡","짜증":"😤",
+      "킹받네":"🤯","어이없음":"🙃","미안":"🙏","죄송":"🙇","사과":"🍎","꾸벅":"🙇‍♀️","반성":"🥺","용서":"🤝",
+      "고마워":"💛","감사":"✨","땡큐":"💌","감동":"🥹","하트":"💗","최고":"👍","행복":"😊","월급":"💸","돈":"💰","축하":"🎊",
+      "파티":"🥳","슬픔":"😢","우울":"☁️","힘듦":"😮‍💨","위로":"🤍","토닥토닥":"🫶","힝":"🥺","졸림":"😴","잠":"💤","기절":"🫠",
+      "녹초":"🥱","카페인":"☕","사랑":"💕","보고싶다":"🥹","뽀뽀":"😘","애교":"😽","귀여움":"🐥","배고픔":"🍚","밥":"🍱",
+      "먹방":"🍜","야식":"🍗","커피":"☕","간식":"🍪","놀람":"😲","헐":"😳","대박":"🤩","충격":"⚡","당황":"😵","귀찮음":"🛌",
+      "하기싫다":"🫠","무기력":"🫥","누워있기":"🛏️"
+    };
+
+    const stopwords = ["너무","진짜","완전","오늘","내일","해서","하고","싶어","같아","때문","다시","또","그냥","정말"];
+    const fallback = ["공감","일상","감정표현","리액션","직장인","귀여움"];
+
+    function defaultEmotions() {
+      return [
+        { id: crypto.randomUUID(), name: "기쁨", items: [] },
+        { id: crypto.randomUUID(), name: "슬픔", items: [] },
+        { id: crypto.randomUUID(), name: "분노", items: [] },
+        { id: crypto.randomUUID(), name: "미안함", items: [] },
+        { id: crypto.randomUUID(), name: "회사멘붕", items: [] }
+      ];
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+        if (saved && Array.isArray(saved.emotions) && saved.emotions.length) return saved;
+      } catch(e) {}
+      return { emotions: defaultEmotions() };
+    }
+
+    function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function currentEmotion() { return state.emotions.find(e => e.id === selectedEmotionId) || state.emotions[0]; }
+
+    function normalize(text) { return text.toLowerCase().replace(/\s+/g, " ").trim(); }
+
+    function extract(text) {
+      const q = normalize(text);
+      const score = new Map();
+      rules.forEach(rule => {
+        if (rule.triggers.some(t => q.includes(t))) {
+          rule.keywords.forEach((kw, i) => score.set(kw, (score.get(kw) || 0) + (rule.keywords.length - i + 2)));
+        }
+      });
+      q.replace(/[^\uAC00-\uD7A3a-z0-9 ]/g, " ")
+        .split(" ")
+        .filter(t => t.length >= 2 && t.length <= 8 && !stopwords.includes(t))
+        .forEach(t => score.set(t, (score.get(t) || 0) + 1));
+      if (!score.size) fallback.forEach((kw, i) => score.set(kw, fallback.length - i));
+      return [...score.entries()].sort((a,b)=>b[1]-a[1]).map(([kw])=>kw).slice(0, 12);
+    }
+
+    function kakaoUrl(keyword) { return `https://e.kakao.com/search?q=${encodeURIComponent(keyword)}`; }
+
+    function renderKeywords() {
+      const q = input.value.trim();
+      chips.innerHTML = "";
+      if (!q) {
+        chips.innerHTML = `<div class="empty">상황을 입력하면 근접 의미 키워드가 여기에 나와요.</div>`;
+        return;
+      }
+      extract(q).forEach((kw, i) => {
+        const a = document.createElement("a");
+        a.className = "chip";
+        a.href = kakaoUrl(kw);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.innerHTML = `<span>${emoji[kw] || "🔎"}</span><span>${escapeHtml(kw)}</span>${i < 4 ? "<small>추천</small>" : ""}`;
+        chips.appendChild(a);
+      });
+    }
+
+    function renderEmotions() {
+      const tabs = document.getElementById("emotionTabs");
+      const select = document.getElementById("emotionSelect");
+      tabs.innerHTML = "";
+      select.innerHTML = "";
+      state.emotions.forEach(emotion => {
+        const tab = document.createElement("span");
+        tab.className = `emotion-tab ${emotion.id === selectedEmotionId ? "active" : ""}`;
+        tab.innerHTML = `💛 ${escapeHtml(emotion.name)} <span class="count">${emotion.items.length}</span>`;
+        tab.addEventListener("click", () => { selectedEmotionId = emotion.id; renderAll(); });
+        tabs.appendChild(tab);
+
+        const opt = document.createElement("option");
+        opt.value = emotion.id;
+        opt.textContent = emotion.name;
+        select.appendChild(opt);
+      });
+      select.value = selectedEmotionId;
+    }
+
+    function renderCards() {
+      const emotion = currentEmotion();
+      const cards = document.getElementById("cards");
+      document.getElementById("currentEmotionTitle").textContent = emotion ? `💛 ${emotion.name} 이모티콘` : "저장된 이모티콘";
+      cards.innerHTML = "";
+      if (!emotion || !emotion.items.length) {
+        cards.innerHTML = `<div class="empty" style="grid-column:1/-1">아직 저장된 이모티콘 후보가 없어요. 카테고리를 선택하고 이름/링크/캡쳐를 저장해보세요.</div>`;
+        return;
+      }
+      emotion.items.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="thumb">${item.image ? `<img src="${item.image}" alt="">` : "이미지 없음"}</div>
+          <div class="card-body">
+            <div class="tagline">${escapeHtml(emotion.name)}</div>
+            <div class="title">${escapeHtml(item.title || "이름 없음")}</div>
+            <div class="memo">${escapeHtml(item.memo || "")}</div>
+            <div class="card-actions">
+              ${item.url ? `<a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer">열기</a>` : `<a href="#" onclick="return false;">링크없음</a>`}
+              <button data-id="${item.id}">삭제</button>
+            </div>
+          </div>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          emotion.items = emotion.items.filter(x => x.id !== item.id);
+          saveState(); renderAll();
+        });
+        cards.appendChild(card);
+      });
+    }
+
+    function clearForm() {
+      document.getElementById("emoTitle").value = "";
+      document.getElementById("emoUrl").value = "";
+      document.getElementById("emoMemo").value = "";
+      document.getElementById("emoImage").value = "";
+      document.getElementById("imagePreview").innerHTML = "이미지를 선택하면 미리보기";
+      selectedImageData = "";
+    }
+
+    function renderAll() { renderEmotions(); renderCards(); }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m])); }
+    function escapeAttr(str) { return escapeHtml(str); }
+
+    analyzeBtn.addEventListener("click", renderKeywords);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") renderKeywords(); });
+    document.querySelectorAll(".example").forEach(el => {
+      el.addEventListener("click", () => { input.value = el.textContent; renderKeywords(); });
+    });
+
+    document.getElementById("addEmotionBtn").addEventListener("click", () => {
+      const name = document.getElementById("emotionName").value.trim();
+      if (!name) return;
+      const emotion = { id: crypto.randomUUID(), name, items: [] };
+      state.emotions.push(emotion);
+      selectedEmotionId = emotion.id;
+      document.getElementById("emotionName").value = "";
+      saveState(); renderAll();
+    });
+
+    document.getElementById("emotionSelect").addEventListener("change", e => {
+      selectedEmotionId = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById("emoImage").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 1024 * 1024 * 2) {
+        alert("이미지가 너무 커요. 2MB 이하 캡쳐를 권장해요.");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedImageData = reader.result;
+        document.getElementById("imagePreview").innerHTML = `<img src="${selectedImageData}" alt="">`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("saveEmoBtn").addEventListener("click", () => {
+      const emotionId = document.getElementById("emotionSelect").value;
+      const emotion = state.emotions.find(e => e.id === emotionId);
+      if (!emotion) return;
+      const title = document.getElementById("emoTitle").value.trim();
+      const url = document.getElementById("emoUrl").value.trim();
+      const memo = document.getElementById("emoMemo").value.trim();
+      if (!title && !url && !selectedImageData) {
+        alert("이름, 링크, 이미지 중 하나는 입력해줘.");
+        return;
+      }
+      emotion.items.unshift({ id: crypto.randomUUID(), title, url, memo, image: selectedImageData, createdAt: Date.now() });
+      selectedEmotionId = emotion.id;
+      saveState(); clearForm(); renderAll();
+    });
+
+    document.getElementById("clearFormBtn").addEventListener("click", clearForm);
+
+    document.getElementById("deleteEmotionBtn").addEventListener("click", () => {
+      if (state.emotions.length <= 1) { alert("감정 카테고리는 최소 1개가 필요해."); return; }
+      const emotion = currentEmotion();
+      if (!confirm(`"${emotion.name}" 카테고리와 저장된 이모티콘을 삭제할까요?`)) return;
+      state.emotions = state.emotions.filter(e => e.id !== emotion.id);
+      selectedEmotionId = state.emotions[0].id;
+      saveState(); renderAll();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+    }
+
+    input.value = "상사가 또 수정 달래서 멘탈 나감";
+    renderKeywords();
+    renderAll();
+  </script>
+</body>
+</html>
